@@ -10,12 +10,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # macOS hosted runners kept getting cancelled while queued; macOS is
+        # covered by local runs (pure Node, no native code).
         os: [ubuntu-latest, windows-latest]
         node: [18, 20, 22]
-        # macOS runners queue for a long time; one Node version is enough there
-        include:
-          - os: macos-latest
-            node: 22
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
