@@ -1,0 +1,48 @@
+{
+  "name": "leakpeek",
+  "version": "0.1.0",
+  "description": "Peek at what your AI coding agents leaked: API keys and .env secrets in local session logs, dangerous commands they ran, sensitive files they read, risky configs. Claude Code, Codex, Gemini CLI, Copilot CLI, opencode, Cursor, Qwen. 看看你的 AI 编程 Agent 在本地日志里泄露了什么。",
+  "type": "module",
+  "bin": {
+    "leakpeek": "bin/leakpeek.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "copilot-cli",
+    "opencode",
+    "cursor",
+    "ai-agent",
+    "secrets",
+    "secret-scanner",
+    "security",
+    "audit",
+    "leak",
+    "dotenv",
+    "cli"
+  ],
+  "author": "0718lol",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0718lol/leakpeek.git"
+  },
+  "homepage": "https://github.com/0718lol/leakpeek#readme",
+  "bugs": {
+    "url": "https://github.com/0718lol/leakpeek/issues"
+  }
+}

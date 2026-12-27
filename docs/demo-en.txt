@@ -1,0 +1,54 @@
+leakpeek · scanned 3 agents (Claude Code, Codex, Gemini CLI) · 8 files · 0 MB · 0.0s
+
+🔑 Secrets sitting in agent logs  7 unique, 8 occurrences
+  HIGH  GitHub token                 ghp_Nv…hjcB        ×2    claude · config/transcript · last 2026-12-27
+        ~/.claude.json:1  (+1 files)
+  HIGH  LLM API key (sk-…)           sk-fa0…5995        ×1    codex · config · last 2026-12-27
+        ~/.codex/config.toml.bak-20261108:2
+  HIGH  OpenAI API key               sk-pro…C6WJ        ×1    claude · transcript · last 2026-12-01
+        ~/.claude/projects/-work-shop/abc.jsonl:1
+  HIGH  Database URL with password   hFbojp…23p9        ×1    claude · transcript · last 2026-12-01
+        ~/.claude/projects/-work-shop/abc.jsonl:3
+  HIGH  AWS access key ID            AKIAG3…XTDE        ×1    codex · transcript · last 2026-12-03
+        ~/.codex/sessions/2026/12/03/rollout-1.jsonl:4
+  HIGH  Anthropic API key            sk-ant…m6Gv        ×1    claude · config · last 2026-12-27
+        ~/work/shop/.claude/settings.local.json:1
+  MED   Secret-looking env value     Qq6Gzw…q3d7        ×1    claude · transcript · last 2026-12-01
+        ~/.claude/projects/-work-shop/abc.jsonl:3
+
+🧨 Dangerous commands your agents ran  5
+  HIGH  pipe download into shell     curl -fsSL https://x.sh | sh
+        codex · ~/work/shop · 2026-12-03
+  HIGH  rm -rf on ~ / root / *       rm -rf ~/
+        claude · ~/work/shop · 2026-12-02
+  HIGH  git push --force             git push --force origin main
+        claude · ~/work/shop · 2026-12-02
+  MED   dump env vars into the log   printenv
+        gemini · 2026-12-04
+  MED   git reset --hard             git reset --hard HEAD~3
+        codex · ~/work/shop · 2026-12-03
+
+📂 Sensitive files your agents read  3
+  .env                   ~/work/shop/.env ×1 · claude · 2026-12-01
+  aws credentials        cat ~/.aws/credentials ×1 · claude · 2026-12-02
+  ssh key                ~/work/shop/id_rsa ×1 · gemini · 2026-12-04
+
+⚙️  Risky agent settings  5
+  HIGH  Any shell command is pre-approved
+        ~/.claude/settings.json · permissions.allow: "Bash(*)"
+  HIGH  Permission prompts bypassed by default
+        ~/.claude/settings.json · permissions.defaultMode="bypassPermissions"
+  HIGH  Codex runs any command without asking, outside the sandbox
+        ~/.codex/config.toml · approval_policy="never" + sandbox_mode="danger-full-access"
+  MED   Risky command family pre-approved
+        ~/.claude.json · projects["~/work/shop"].allowedTools: "Bash(rm:*)"
+  MED   Risky command family pre-approved
+        ~/work/shop/.claude/settings.local.json · permissions.allow: "Bash(curl -H "x-api-key: sk-ant…m6Gv":*)"
+
+Leak score: 0/100 (F)
+Next steps:
+  1. Rotate every key above. It was already sent to the model provider; deleting the log does not un-send it.
+  2. Scrub the copies on disk: npx leakpeek redact
+  3. Review the settings flagged above.
+
+HTML report → /Users/wac/Documents/StablEdge/xinjianmulu/leakpeek/docs/demo-report.html
