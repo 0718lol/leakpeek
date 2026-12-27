@@ -8,7 +8,7 @@
 - **Fewer false positives.** `rm -rf dist` inside the project is no longer flagged (only absolute, home and `../` paths); `env | grep X` is not an env dump; a dotted file name is no longer mistaken for a read command.
 - **Chinese output** for rule names, file categories and config warnings (`--lang zh`, or automatic from `$LANG`).
 - New light HTML report with score ring, `--theme light|dark|auto`.
-- CI on Linux / macOS / Windows × Node 18 / 20 / 22. `npm run bench` (~100 MB/s).
+- CI on Linux / Windows × Node 18 / 20 / 22 (macOS tested locally). `npm run bench` (~100 MB/s).
 
 ## 0.1.0 — 2026-12-27
 
