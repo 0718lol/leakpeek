@@ -1,5 +1,5 @@
-import { mask } from './rules.js';
-import { tilde, scrubHome } from './report.js';
+import { mask, ruleName, categoryName } from './rules.js';
+import { tilde, scrubHome, originLabel, configTitle } from './report.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const day = (t) => (t ? t.slice(0, 10) : '');
@@ -48,10 +48,10 @@ export function renderHtml(r, { lng = 'en', theme = 'light' } = {}) {
   const ringColor = { good: '#22c55e', warn: '#f59e0b', bad: '#ef4444' }[tone];
   const C = 2 * Math.PI * 52;
 
-  const secrets = r.secrets.map((s) => `<li>${pill(s.sev, t)}<div class="main"><div class="line"><b>${esc(s.rule.name)}</b><code class="val">${esc(mask(s.value))}</code><span class="times">${t.times}${s.count}</span></div><div class="meta">${agentChips(s.agents)}<span class="src">${esc(s.sources.join(' · '))}</span><span class="path">${esc(tilde(s.files[0].path))}:${s.files[0].lines[0]}${s.files.length > 1 ? ` <em>+${s.files.length - 1}</em>` : ''}</span></div></div><time>${day(s.lastTs)}</time></li>`);
-  const commands = r.commands.map((x) => `<li>${pill(x.sev, t)}<div class="main"><div class="line"><b>${esc(x.rule.name)}</b>${x.count > 1 ? `<span class="times">${t.times}${x.count}</span>` : ''}</div><pre class="cmd">$ ${esc(scrubHome(cut(x.command, 240)))}</pre><div class="meta">${agentChips(x.agents)}${x.projects[0] ? `<span class="path">${esc(tilde(x.projects[0]))}</span>` : ''}</div></div><time>${day(x.lastTs)}</time></li>`);
-  const reads = r.reads.map((x) => `<li><span class="pill file">${esc(x.category)}</span><div class="main"><code class="target">${esc(scrubHome(x.target))}</code><div class="meta">${agentChips(x.agents)}<span class="times">${t.times}${x.count}</span></div></div><time>${day(x.lastTs)}</time></li>`);
-  const config = r.config.map((x) => `<li>${pill(x.sev, t)}<div class="main"><div class="line"><b>${esc(x.title)}</b></div><code class="target">${esc(scrubHome(x.detail))}</code><div class="meta">${agentChips([x.agent])}<span class="path">${esc(tilde(x.file))}</span></div></div></li>`);
+  const secrets = r.secrets.map((s) => `<li>${pill(s.sev, t)}<div class="main"><div class="line"><b>${esc(ruleName(s.rule, lng))}</b><code class="val">${esc(mask(s.value))}</code><span class="times">${t.times}${s.count}</span></div><div class="meta">${agentChips(s.agents)}${s.origins.map((o) => `<span class="origin ${o}">${esc(originLabel(o, lng))}</span>`).join('')}<span class="path">${esc(tilde(s.files[0].path))}:${s.files[0].lines[0]}${s.files.length > 1 ? ` <em>+${s.files.length - 1}</em>` : ''}</span><span class="fp">#${s.fp}</span></div></div><time>${day(s.lastTs)}</time></li>`);
+  const commands = r.commands.map((x) => `<li>${pill(x.sev, t)}<div class="main"><div class="line"><b>${esc(ruleName(x.rule, lng))}</b>${x.count > 1 ? `<span class="times">${t.times}${x.count}</span>` : ''}</div><pre class="cmd">$ ${esc(scrubHome(cut(x.command, 240)))}</pre><div class="meta">${agentChips(x.agents)}${x.projects[0] ? `<span class="path">${esc(tilde(x.projects[0]))}</span>` : ''}</div></div><time>${day(x.lastTs)}</time></li>`);
+  const reads = r.reads.map((x) => `<li><span class="pill file">${esc(categoryName(x.category, lng))}</span><div class="main"><code class="target">${esc(scrubHome(x.target))}</code><div class="meta">${agentChips(x.agents)}<span class="times">${t.times}${x.count}</span></div></div><time>${day(x.lastTs)}</time></li>`);
+  const config = r.config.map((x) => `<li>${pill(x.sev, t)}<div class="main"><div class="line"><b>${esc(configTitle(x, lng))}</b></div><code class="target">${esc(scrubHome(x.detail))}</code><div class="meta">${agentChips([x.agent])}<span class="path">${esc(tilde(x.file))}</span></div></div></li>`);
 
   const steps = [];
   if (r.secrets.length) steps.push(t.steps[0], t.steps[1]);
@@ -93,6 +93,9 @@ code,pre{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}.path{word-break:break-all}.meta em{font-style:normal;background:var(--soft);border:1px solid var(--line);padding:0 6px;border-radius:6px}
 .chip{font-size:11px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);padding:1px 8px;border-radius:999px}
 .times{font-size:12px;color:var(--muted);font-weight:600}
+.origin{font-size:11px;font-weight:600;padding:1px 8px;border-radius:6px;background:var(--soft);border:1px solid var(--line);color:var(--text)}.origin.pasted{background:#fef3c7;border-color:#fde68a;color:#92400e}.origin.tool-output{background:#e0f2fe;border-color:#bae6fd;color:#075985}.origin.tool-call{background:#fce7f3;border-color:#fbcfe8;color:#9d174d}
+.dark .origin.pasted{background:#422006;border-color:#713f12;color:#fde68a}.dark .origin.tool-output{background:#082f49;border-color:#0c4a6e;color:#bae6fd}.dark .origin.tool-call{background:#500724;border-color:#831843;color:#fbcfe8}
+.fp{margin-left:auto;font:11px ui-monospace,Menlo,monospace;color:var(--muted);opacity:.7}
 time{flex:none;font-size:12px;color:var(--muted);margin-top:2px}
 .empty{display:flex;align-items:center;gap:10px;padding:18px 20px;color:#15803d}.empty span{width:24px;height:24px;border-radius:50%;background:#dcfce7;display:grid;place-items:center;font-weight:700}
 .next{margin-top:18px;border-radius:18px;padding:18px 22px;background:linear-gradient(120deg,#eef2ff,#fdf2f8);border:1px solid #e0e7ff}.dark .next{background:linear-gradient(120deg,#1e1b4b,#3b0a2a);border-color:#312e81}

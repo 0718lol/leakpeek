@@ -1,11 +1,15 @@
 # leakpeek 🔍
 
+[![ci](https://github.com/0718lol/leakpeek/actions/workflows/ci.yml/badge.svg)](https://github.com/0718lol/leakpeek/actions/workflows/ci.yml) ![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![node](https://img.shields.io/badge/node-%3E%3D18-339933) ![license](https://img.shields.io/badge/license-MIT-blue)
+
 **看看你的 AI 编程 Agent 都泄露了什么。** 一条命令，扫遍 Claude Code、Codex、Gemini CLI 等 Agent 存在你硬盘上的会话记录、提问历史、shell 快照和配置文件，告诉你：
 
 - 🔑 **明文躺在日志里的 API key 和 `.env` 密钥**：Agent `cat` 过你的 `.env`，内容就永远留在某个 `.jsonl` 里了
 - 🧨 **Agent 真正执行过的危险命令**：`rm -rf ~/`、`git push --force`、`curl … | sh`、`git reset --hard`、`DROP TABLE` ……
 - 📂 **它读过的敏感文件**：`.env`、`~/.aws/credentials`、SSH 私钥、`.npmrc` ……
 - ⚙️ **有风险的 Agent 配置**：`Bash(*)` 全放行、`bypassPermissions`、Codex 的 `danger-full-access`、写进 allow 规则和 MCP 配置里的 key，还有被你遗忘、却依然存着 key 的 `config.toml.bak`
+
+每个泄露的密钥还会告诉你**它是怎么进去的**：*你自己贴的*、*工具输出带出*（Agent 读了文件）、*Agent 写进了命令*，还是躺在配置文件 / shell 快照 / 文件备份里。
 
 [English](README.md)
 
@@ -39,10 +43,15 @@ npx leakpeek --lang zh             # 中文输出（默认跟随 $LANG）
 
 npx leakpeek redact                # 预演：列出哪些日志文件里有密钥
 npx leakpeek redact --yes          # 原地替换成 [REDACTED:<规则>]
-npx leakpeek rules                 # 查看全部检测规则
+npx leakpeek ignore '#1e29d76074'  # 隐藏某个密钥（测试 key、已作废的 key……）
+npx leakpeek ignore sudo rm-rf     # 或者关掉整条规则
+npx leakpeek ignore                # 查看已忽略的项，用 unignore 恢复
+npx leakpeek rules                 # 查看全部规则 id
 ```
 
-`redact` 只改**日志**（会话记录、历史、快照、备份），**从不改配置文件**：配置里的 key 正在被使用，正确做法是轮换后改用环境变量或钥匙串。脱敏前请先退出正在运行的 Agent 会话。脱敏只是清掉本地副本，**key 已经发给过模型服务商，一定要轮换。**
+忽略列表保存在 `~/.config/leakpeek/ignore.json`。里面存的是密钥的哈希指纹，不是密钥本身。
+
+`redact` 只改**日志**（会话记录、历史、快照、备份），**从不改配置文件**：配置里的 key 正在被使用，正确做法是轮换后改用环境变量或钥匙串。2 分钟内还在写入的会话文件会自动跳过（很可能有 Agent 正在运行），除非加 `--force`。脱敏只是清掉本地副本，**key 已经发给过模型服务商，一定要轮换。**
 
 ## 支持的 Agent
 

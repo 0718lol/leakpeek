@@ -51,6 +51,56 @@ function collect(args, name, out) {
   if (args.input && typeof args.input === 'object') collect(args.input, name, out);
 }
 
+// ------------------------------------------------------------------ origin
+
+const OUTPUT_T = /tool_result|_output$|functionResponse|function_response|tool_response|toolResult|^result$/i;
+const CALL_T = /tool_use|function_call$|custom_tool_call$|local_shell_call|functionCall|tool_call$/i;
+
+function classify(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const t = String(o.type ?? '');
+  if (OUTPUT_T.test(t) || o.role === 'tool' || o.functionResponse) return 'tool-output';
+  if (CALL_T.test(t)) return 'tool-call';
+  if (typeof o.name === 'string' && (o.args || o.arguments || o.input || o.parameters)) return 'tool-call';
+  if (o.type === 'user_message') return 'pasted';
+  const role = o.role ?? (/^(?:user|assistant|gemini|model)$/.test(t) ? t : undefined);
+  if (role === 'user') return 'pasted';
+  if (role === 'assistant' || role === 'model' || role === 'gemini') return 'agent-reply';
+  return null;
+}
+
+/**
+ * Who put a secret into the transcript? Finds the string leaf containing
+ * `value` and classifies its nearest meaningful ancestor.
+ * @returns 'pasted' | 'tool-output' | 'tool-call' | 'agent-reply' | null
+ */
+export function originOf(root, value) {
+  // Claude stores tool output on user turns: {type:"user", message:{content:[{type:"tool_result"}]}}
+  // and `toolUseResult` beside it, so search depth-first and keep the ancestor chain.
+  const stack = [[root, []]];
+  let guard = 0;
+  while (stack.length && guard++ < 200000) {
+    const [o, chain] = stack.pop();
+    if (typeof o === 'string') {
+      if (o.includes(value)) {
+        for (let i = chain.length - 1; i >= 0; i--) {
+          const c = classify(chain[i].node);
+          if (c) return chain[i].key === 'toolUseResult' ? 'tool-output' : c;
+          if (chain[i].key === 'toolUseResult') return 'tool-output';
+        }
+        return null;
+      }
+      continue;
+    }
+    if (!o || typeof o !== 'object') continue;
+    for (const k of Object.keys(o)) {
+      const v = o[k];
+      if (v && (typeof v === 'object' || typeof v === 'string')) stack.push([v, [...chain, { node: o, key: k }]]);
+    }
+  }
+  return null;
+}
+
 /**
  * Walk a parsed JSON value. Returns {calls:[{name,commands,paths}], cwd, ts}
  */

@@ -1,6 +1,6 @@
 {
   "name": "leakpeek",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Peek at what your AI coding agents leaked: API keys and .env secrets in local session logs, dangerous commands they ran, sensitive files they read, risky configs. Claude Code, Codex, Gemini CLI, Copilot CLI, opencode, Cursor, Qwen. 看看你的 AI 编程 Agent 在本地日志里泄露了什么。",
   "type": "module",
   "bin": {
@@ -11,10 +11,12 @@
     "src",
     "README.md",
     "README.zh-CN.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test",
+    "bench": "node scripts/bench.mjs"
   },
   "engines": {
     "node": ">=18"
