@@ -64,6 +64,7 @@ npx leakpeek                       # scan every agent on this machine
 npx leakpeek --since 7d            # only logs touched in the last 7 days
 npx leakpeek --agent claude,codex  # only some agents
 npx leakpeek --html                # write leakpeek-report.html (masked, shareable)
+npx leakpeek --html --theme dark   # dark report (or auto: follow the system)
 npx leakpeek --json                # machine-readable, secrets masked
 npx leakpeek --fail-on high        # exit 1 on high findings (cron / CI)
 

@@ -24,6 +24,7 @@ Options
   --path <dir>       also scan this directory (repeatable)
   --json             machine-readable output (secrets masked)
   --html [file]      write a shareable HTML report (default leakpeek-report.html)
+  --theme <t>        HTML theme: light (default) | dark | auto
   --all              do not truncate lists
   --fail-on <sev>    exit 1 if a finding at high|medium|low or above exists
   --lang <en|zh>     output language (default: from $LANG)
@@ -34,7 +35,7 @@ Options
 Everything runs locally. Nothing is uploaded. Raw secret values are never printed.`;
 
 function parseArgs(argv) {
-  const o = { cmd: 'scan', agent: null, since: 0, paths: [], json: false, html: null, all: false, yes: false, failOn: null, lang: null, home: null };
+  const o = { cmd: 'scan', agent: null, since: 0, paths: [], json: false, html: null, theme: 'light', all: false, yes: false, failOn: null, lang: null, home: null };
   const a = [...argv];
   if (a[0] && !a[0].startsWith('-')) o.cmd = a.shift();
   while (a.length) {
@@ -47,6 +48,7 @@ function parseArgs(argv) {
       case '--json': o.json = true; break;
       case '--html': o.html = a[0] && !a[0].startsWith('-') ? a.shift() : 'leakpeek-report.html'; break;
       case '--all': o.all = true; break;
+      case '--theme': o.theme = val(); break;
       case '--yes': case '-y': o.yes = true; break;
       case '--fail-on': o.failOn = val(); break;
       case '--lang': o.lang = val(); break;
@@ -92,7 +94,7 @@ export async function main(argv) {
   if (o.json) console.log(JSON.stringify(toJSON(result), null, 2));
   else console.log(renderText(result, { all: o.all, lng }));
   if (o.html) {
-    fs.writeFileSync(o.html, renderHtml(result));
+    fs.writeFileSync(o.html, renderHtml(result, { lng, theme: o.theme }));
     if (!o.json) console.log(C.dim(`\nHTML report → ${path.resolve(o.html)}`));
   }
   if (o.failOn) {

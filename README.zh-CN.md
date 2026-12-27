@@ -13,7 +13,7 @@
 npx leakpeek
 ```
 
-![leakpeek HTML 报告](docs/report.jpg)
+![leakpeek HTML 报告](docs/report.zh.jpg)
 
 ## 为什么需要它
 
@@ -32,6 +32,7 @@ npx leakpeek                       # 扫描本机所有 Agent
 npx leakpeek --since 7d            # 只看最近 7 天改动过的日志
 npx leakpeek --agent claude,codex  # 只扫部分 Agent
 npx leakpeek --html                # 生成 leakpeek-report.html（已打码，可直接分享）
+npx leakpeek --html --theme dark   # 暗色报告（还有 auto：跟随系统）
 npx leakpeek --json                # 机器可读输出，密钥已打码
 npx leakpeek --fail-on high        # 有高危发现时退出码为 1（适合定时任务 / CI）
 npx leakpeek --lang zh             # 中文输出（默认跟随 $LANG）
